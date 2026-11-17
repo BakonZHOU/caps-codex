@@ -1,0 +1,15 @@
+/build/
+/dist/
+*.obj
+*.pdb
+*.zip
+__pycache__/
+# Version 0.1 artifacts are retained locally, never packaged or published.
+/src/
+/third_party/
+/probe.cpp
+/build-probe.cmd
+/THIRD_PARTY_NOTICES.md
+/tests/state_test.cpp
+/tests/integration.py
+/tests/check_hooks.py

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "capsled": {
+      "command": "./native/CapsCodexPlugin.exe",
+      "args": ["--mcp"],
+      "cwd": "."
+    }
+  }
+}

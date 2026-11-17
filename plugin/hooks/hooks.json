@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [{"hooks": [{"type": "mcp_tool", "server": "capsled", "tool": "set_state", "input": {"state": "busy", "session_id": "${session_id}", "turn_id": "${turn_id}"}, "timeout": 2}]}],
+    "PreModelRequest": [{"hooks": [{"type": "mcp_tool", "server": "capsled", "tool": "set_state", "input": {"state": "resume", "session_id": "${session_id}", "turn_id": "${turn_id}"}, "timeout": 2}]}],
+    "PermissionRequest": [{"hooks": [{"type": "mcp_tool", "server": "capsled", "tool": "set_state", "input": {"state": "wait", "session_id": "${session_id}", "turn_id": "${turn_id}"}, "timeout": 2}]}],
+    "PreToolUse": [{"matcher": "(^|.*__)request_user_input(_async)?$", "hooks": [{"type": "mcp_tool", "server": "capsled", "tool": "set_state", "input": {"state": "wait", "session_id": "${session_id}", "turn_id": "${turn_id}"}, "timeout": 2}]}],
+    "PostToolUse": [{"hooks": [{"type": "mcp_tool", "server": "capsled", "tool": "set_state", "input": {"state": "resume", "session_id": "${session_id}", "turn_id": "${turn_id}"}, "timeout": 2}]}],
+    "Stop": [{"hooks": [{"type": "mcp_tool", "server": "capsled", "tool": "set_state", "input": {"state": "done", "session_id": "${session_id}", "turn_id": "${turn_id}"}, "timeout": 2}]}],
+    "Interrupt": [{"hooks": [{"type": "mcp_tool", "server": "capsled", "tool": "set_state", "input": {"state": "cancel", "session_id": "${session_id}", "turn_id": "${turn_id}"}, "timeout": 2}]}]
+  }
+}
