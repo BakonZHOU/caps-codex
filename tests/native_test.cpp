@@ -1,7 +1,6 @@
 #include "../native/core.h"
 #include "../native/json.h"
 #include "../native/brightness_policy.h"
-#include "../native/via_devices.h"
 #include <cassert>
 #include <cstdio>
 #include <cstring>
@@ -49,6 +48,5 @@ int main(){
  assert(brightness::scaled(3,98)==2&&brightness::scaled(255,100)==255);
  assert(brightness::envelope(0)==100&&brightness::envelope(12)==0);
  for(unsigned i=0;i<48;++i)assert(brightness::scaled(12,brightness::envelope(i))<=12);
- for(const auto& device:ViaDevices)assert(device.vid&&device.channel==3);
  puts("PASS: JSON grammar/UTF-8/Unicode/bounds; oldest active turn; completion overlays/queue; stale events; disconnect cleanup; blink patterns");
 }

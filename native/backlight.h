@@ -3,12 +3,12 @@
 #include <hidpi.h>
 #include <tlhelp32.h>
 #include "native_brightness.h"
-#include "via_brightness.h"
+#include "lenovo_spectrum.h"
 
 // Only the GA403 keyboard feature interface verified against G-Helper's log.
 struct Backlight {
  NativeBrightness native;
- enum class Backend { Auto, GHelper, Asus, Via, Lenovo };
+ enum class Backend { Auto, GHelper, Asus, Lenovo };
  Backend backend=Backend::Auto;
  bool useNative=false;
  HANDLE device=nullptr;
@@ -85,11 +85,10 @@ struct Backlight {
    GetPrivateProfileStringW(L"lighting",L"backend",L"auto",value,32,file);
    if(lstrcmpiW(value,L"ghelper")==0)backend=Backend::GHelper;
    else if(lstrcmpiW(value,L"asus_acpi")==0)backend=Backend::Asus;
-   else if(lstrcmpiW(value,L"via")==0)backend=Backend::Via;
    else if(lstrcmpiW(value,L"lenovo")==0)backend=Backend::Lenovo;
   }
   if(enabled) {
-   useNative=backend==Backend::Asus||backend==Backend::Via||backend==Backend::Lenovo||(backend==Backend::Auto&&!helperRunning());
+   useNative=backend==Backend::Asus||backend==Backend::Lenovo||(backend==Backend::Auto&&!helperRunning());
    path(config,L"APPDATA",L"\\GHelper\\config.json");
    path(log,L"APPDATA",L"\\GHelper\\log.txt");
   }
@@ -285,7 +284,7 @@ struct Backlight {
    if(baseline<0||!open())useNative=true;
   }
   if(useNative){
-   if(!native.open(backend==Backend::Via?2:backend==Backend::Asus?1:backend==Backend::Lenovo?3:0))return 0;
+   if(!native.open(backend==Backend::Asus?1:backend==Backend::Lenovo?3:0))return 0;
    return native.tick(animation,step);
   }
   refresh();

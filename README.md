@@ -13,7 +13,7 @@ Native Windows keyboard status lights for local Codex sessions. Native Windows C
 
 多开时，由**最早开始且尚未结束的回合**决定基础灯效。任何回合提前结束，都插入一次十闪提示，然后继续剩余任务的灯效；同时完成的提示会排队。多个 MCP 连接通过共享内存与互斥锁选出唯一灯控进程，其他连接不重复操作键盘。
 
-## 自动选择背光协议（0.3.1）
+## 自动选择背光协议（0.3.2）
 
 在 `%LOCALAPPDATA%\CapsCodex\settings.ini` 中设置，重启 Codex 后生效。
 
@@ -23,16 +23,15 @@ mode=backlight
 backend=auto
 ```
 
-`auto` 会在建立连接时检查一次 G-Helper 是否运行。G-Helper 正在运行且幻 14 的配置和接口可用时，继续使用已有的 ROG 固件呼吸适配。其他情况自动尝试 ASUS ATKACPI 原生亮度接口，再尝试联想白光驱动、Spectrum HID 和经过型号核对的 VIA/QMK HID 接口。G-Helper 作为可选适配程序，未安装也可以使用原生路径。
+`auto` 会在建立连接时检查一次 G-Helper 是否运行。G-Helper 正在运行且幻 14 的配置和接口可用时，继续使用已有的 ROG 固件呼吸适配。其他情况自动尝试 ASUS ATKACPI 原生亮度接口，再尝试联想白光驱动、Spectrum HID 接口。G-Helper 作为可选适配程序，未安装也可以使用原生路径。
 
-可将 `backend` 设为 `asus_acpi`、`lenovo`、`via` 或 `ghelper` 以指定路径。`mode=caps` 使用 Caps Lock 指示灯。当前只选择第一个符合条件的背光设备，选择结果可通过 MCP `status` 工具的 `lighting_backend` 查看。
+可将 `backend` 设为 `asus_acpi`、`lenovo` 或 `ghelper` 以指定路径。`mode=caps` 使用 Caps Lock 指示灯。当前只选择第一个符合条件的背光设备，选择结果可通过 MCP `status` 工具的 `lighting_backend` 查看。
 
 | 路径 | 条件 | 验证情况 |
 | --- | --- | --- |
 | ASUS ATKACPI | ASUS 设备、系统已有 ATKACPI 驱动，亮度查询和设置受支持 | 本机 GA403WR 已独立实测，无 G-Helper 配置和日志 |
 | Lenovo 白光 | Lenovo 主机、已有 EnergyDrv、能力与当前亮度查询有效 | 协议已实现，待联想实机验证 |
 | Lenovo Spectrum | Lenovo 主机、ITE 048D、960 字节 Feature、兼容性握手及亮度查询成功 | 协议已实现，待联想实机验证 |
-| VIA/QMK | VIA 11～13、Raw HID 接口符合要求、VID/PID 在核对表中 | 24 个识别项，涉及 Keychron、Glorious、Drop、MonsGeek，尚未实机验证 |
 | G-Helper / ROG | G-Helper 运行、已验证的 GA403WR HID 接口和 Aura 快照 | 本机已实测固件呼吸和恢复 |
 | Caps Lock | 标准 Windows 键盘指示灯接口 | 原有模式，跨品牌支持取决于驱动 |
 
@@ -40,9 +39,9 @@ backend=auto
 
 提问时在当前亮度和全灭之间循环双闪，回答、取消或异步提问等待满两分钟时结束。回合完成后闪十次，约六秒，再恢复原亮度。插件会识别与自身写入不同的亮度变化，并以此更新上限。若用户变化恰好等于插件当时写入的值，或其他灯控软件同时写设备，协议无法保证原子同步。
 
-空闲时关闭设备句柄、停止定时器。原生路径不读取 G-Helper 文件，不启动华硕服务，不调用模型或互联网。设备不支持时停止动画定时器，等待后续设备事件，不持续重试。VIA 路径只使用查询版本、查询亮度、临时设置亮度三种命令，不发送保存、复位、改键命令。已知 VID/PID 仍需要成功握手，识别表不代表同型号的所有出厂固件都支持 VIA。
+空闲时关闭设备句柄、停止定时器。原生路径不读取 G-Helper 文件，不启动华硕服务，不调用模型或互联网。设备不支持时停止动画定时器，等待后续设备事件，不持续重试。
 
-协议依据、型号列表和未适配的接口见 [兼容性与协议说明](docs/backlight-protocols.md) 和 [VIA 识别表](docs/via-devices.json)。
+协议依据、型号列表和未适配的接口见 [兼容性与协议说明](docs/backlight-protocols.md)。
 
 ## 安装
 
@@ -61,13 +60,13 @@ codex plugin add caps-codex@caps-codex-local
 
 ### 下载包安装
 
-下载 [0.3.1 Windows x64 安装包](https://github.com/BakonZHOU/caps-codex/releases/download/v0.3.1/CapsCodex-0.3.1-win-x64.zip)，解压后执行：
+下载 [0.3.2 Windows x64 安装包](https://github.com/BakonZHOU/caps-codex/releases/download/v0.3.2/CapsCodex-0.3.2-win-x64.zip)，解压后执行：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1
 ```
 
-该命令只在本次 PowerShell 进程中允许运行解压后的安装脚本，不改变系统执行策略。也可以检查脚本后，使用你已有的脚本执行方式运行。脚本将插件市场文件复制到 `%LOCALAPPDATA%/CapsCodex/marketplaces/0.3.1`，再调用 Codex 的标准插件安装命令。无需管理员权限，不注册 Windows 服务、计划任务或登录启动。
+该命令只在本次 PowerShell 进程中允许运行解压后的安装脚本，不改变系统执行策略。也可以检查脚本后，使用你已有的脚本执行方式运行。脚本将插件市场文件复制到 `%LOCALAPPDATA%/CapsCodex/marketplaces/0.3.2`，再调用 Codex 的标准插件安装命令。无需管理员权限，不注册 Windows 服务、计划任务或登录启动。
 
 插件随 **Codex 对本地 MCP 插件建立连接**而启动，不要求开机常驻。最后一个连接关闭时进程退出；禁用插件后，已打开的连接可能需要关闭聊天或重启 Codex 才释放。不同客户端可能在打开聊天时才建立 MCP 连接，因此不承诺在 Codex 空白启动页就加载。
 
@@ -75,7 +74,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1
 
 以本机 GA403WR 为例，详见 [验证记录](verification.md)：
 
-当前原生程序为 **37 KiB（37,888 字节）**，无运行时依赖、托盘或独立登录启动。
+当前原生程序为 **35 KiB（35,840 字节）**，无运行时依赖、托盘或独立登录启动。
 
 30 秒闲置样本：新增 CPU 时间 **0 ms**；进程读、写、其他 I/O 次数和传输字节增量均为 **0**。这些是样本数据，不代表所有机器绝对零开销。
 
@@ -122,4 +121,4 @@ codex plugin marketplace remove caps-codex-local
 
 MIT License. Made for small, quiet, local status feedback.
 
-0.3.1 可执行文件为 37 KiB（37,888 字节）。开启 MSVC `/O1` 完整体积优化，保留栈保护、ASLR、DEP、CET。新增联想路径没有增加后台线程、闲置定时器或外部依赖。四区 RGB、其余未列品牌及 LampArray 尚未启用，不能将识别厂商等同于支持控制。
+0.3.2 可执行文件为 35 KiB（35,840 字节）。开启 MSVC `/O1` 完整体积优化，保留栈保护、ASLR、DEP、CET。新增联想路径没有增加后台线程、闲置定时器或外部依赖。四区 RGB、其余未列品牌及 LampArray 尚未启用，不能将识别厂商等同于支持控制。

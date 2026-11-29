@@ -22,7 +22,7 @@ class Client:
                 self.q.put(json.loads(line))
         threading.Thread(target=read,daemon=True).start()
         init=self.call('initialize',{'protocolVersion':'2024-11-05','clientInfo':{'name':'test','version':'1'},'capabilities':{}})
-        assert init['serverInfo']['version']=='0.3.1',init
+        assert init['serverInfo']['version']=='0.3.2',init
         self.p.stdin.write(b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n');self.p.stdin.flush()
     def call(self,method,params=None):
         self.next_id+=1

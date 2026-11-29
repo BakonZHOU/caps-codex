@@ -1,7 +1,7 @@
 #pragma once
-#include "via_devices.h"
 
-inline bool NativeBrightness::openVia(unsigned selection) {
+inline bool NativeBrightness::openSpectrum() {
+ if(!isLenovo())return false;
  HMODULE hid=LoadLibraryW(L"hid.dll"), setup=LoadLibraryW(L"setupapi.dll");
  if(!hid||!setup){if(hid)FreeLibrary(hid);if(setup)FreeLibrary(setup);return false;}
  auto getDevs=reinterpret_cast<GetDevs>(GetProcAddress(setup,"SetupDiGetClassDevsW"));
@@ -15,7 +15,6 @@ inline bool NativeBrightness::openVia(unsigned selection) {
  auto getCaps=reinterpret_cast<decltype(&HidP_GetCaps)>(GetProcAddress(hid,"HidP_GetCaps"));
  auto setFeature=reinterpret_cast<decltype(&HidD_SetFeature)>(GetProcAddress(hid,"HidD_SetFeature"));
  auto getFeature=reinterpret_cast<decltype(&HidD_GetFeature)>(GetProcAddress(hid,"HidD_GetFeature"));
- bool lenovo=selection!=2&&isLenovo();
  bool found=false;
  if(getDevs&&enumerate&&detail&&destroy&&guidFn&&attributes&&getData&&freeData&&getCaps){
   GUID guid;guidFn(&guid);
@@ -29,17 +28,14 @@ inline bool NativeBrightness::openVia(unsigned selection) {
     auto data=static_cast<SP_DEVICE_INTERFACE_DETAIL_DATA_W*>(HeapAlloc(GetProcessHeap(),0,size));
     if(!data)break;
     data->cbSize=sizeof(*data);
-    bool candidate=false,spectrum=false;
+    bool spectrum=false;
     if(detail(list,&entry,data,size,nullptr,nullptr)){
      HANDLE probe=CreateFileW(data->DevicePath,0,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,OPEN_EXISTING,0,nullptr);
      if(probe!=INVALID_HANDLE_VALUE){
       HIDD_ATTRIBUTES attr={sizeof(attr)};HIDP_CAPS caps={};PHIDP_PREPARSED_DATA parsed=nullptr;
       if(attributes(probe,&attr)&&getData(probe,&parsed)){
        if(getCaps(parsed,&caps)==HIDP_STATUS_SUCCESS){
-        if(selection!=3&&caps.UsagePage==0xff60&&caps.Usage==0x61&&caps.InputReportByteLength==33&&caps.OutputReportByteLength==33){
-         for(const auto& known:ViaDevices)if(attr.VendorID==known.vid&&attr.ProductID==known.pid){channel=known.channel;candidate=true;break;}
-        }
-        spectrum=lenovo&&attr.VendorID==0x048d&&caps.FeatureReportByteLength==960&&setFeature&&getFeature;
+        spectrum=attr.VendorID==0x048d&&caps.FeatureReportByteLength==960&&setFeature&&getFeature;
        }
        freeData(parsed);
       }
@@ -56,24 +52,6 @@ inline bool NativeBrightness::openVia(unsigned selection) {
        int level=compatible?readSpectrum():-1;
        if(level>=0){protocol=Protocol::LenovoSpectrum;ownership.start(level);hidModule=hid;found=true;}
        else {CloseHandle(device);device=nullptr;hidSet=nullptr;hidGet=nullptr;}
-      }else device=nullptr;
-     }
-     if(candidate&&!found){
-      device=CreateFileW(data->DevicePath,GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,OPEN_EXISTING,FILE_FLAG_OVERLAPPED,nullptr);
-      if(device!=INVALID_HANDLE_VALUE){
-       readEvent=CreateEventW(nullptr,TRUE,FALSE,nullptr);writeEvent=CreateEventW(nullptr,TRUE,FALSE,nullptr);
-       if(readEvent&&writeEvent){
-        BYTE request[32]={1},response[32]={};
-        if(exchange(request,response)){
-         unsigned version=(response[1]<<8)|response[2];
-         if(version>=11&&version<=13){
-          protocol=Protocol::Via;
-          int value=readVia();
-          if(value>=0){ownership.start(value);found=true;}
-         }
-        }
-       }
-       if(!found){protocol=Protocol::None;CloseHandle(device);device=nullptr;if(readEvent)CloseHandle(readEvent);if(writeEvent)CloseHandle(writeEvent);readEvent=writeEvent=nullptr;}
       }else device=nullptr;
      }
     }

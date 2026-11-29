@@ -39,7 +39,7 @@ constinit Backlight backlight{};
 void raw(bool enable){if(rawEnabled==enable)return;RAWINPUTDEVICE r={1,6,enable?DWORD(RIDEV_INPUTSINK):DWORD(RIDEV_REMOVE),enable?window:nullptr};if(RegisterRawInputDevices(&r,1,sizeof(r)))rawEnabled=enable;}
 bool capsOn(){return (GetKeyState(VK_CAPITAL)&1)!=0;}
 void publish(){if(lockState()){shared->leader=pid;shared->devices=deviceCount;shared->error=backlight.useNative?backlight.native.error:lastError;shared->writes=writes;shared->capsOn=capsOn();shared->ledOn=lastLight;
- shared->lightingBackend=backlight.enabled?(backlight.useNative?(backlight.native.protocol==NativeBrightness::Protocol::AsusAcpi?2:backlight.native.protocol==NativeBrightness::Protocol::Via?3:backlight.native.protocol==NativeBrightness::Protocol::LenovoWhite?5:backlight.native.protocol==NativeBrightness::Protocol::LenovoSpectrum?6:4):1):0;
+ shared->lightingBackend=backlight.enabled?(backlight.useNative?(backlight.native.protocol==NativeBrightness::Protocol::AsusAcpi?2:backlight.native.protocol==NativeBrightness::Protocol::LenovoWhite?5:backlight.native.protocol==NativeBrightness::Protocol::LenovoSpectrum?6:4):1):0;
  shared->brightnessWrites=backlight.useNative?backlight.native.writeCount:backlight.brightnessWrites;
  shared->brightnessCeiling=backlight.useNative?backlight.native.ownership.ceiling:backlight.baseline;
  unlockState();}}
@@ -151,8 +151,8 @@ void status(char*out){
   backend=shared->lightingBackend;brightnessCount=shared->brightnessWrites;ceiling=shared->brightnessCeiling;
   unlockState();
  }
- const char*selected=backend==0?"caps":backend==1?"ghelper":backend==2?"asus_atkacpi":backend==3?"via_qmk":backend==5?"lenovo_white":backend==6?"lenovo_spectrum":"native_idle_or_unsupported";
- wsprintfA(out,"{\"version\":\"0.3.1\",\"leader_pid\":%lu,\"mode\":\"%s\",\"connected_devices\":%lu,\"last_write_error\":%lu,\"led_writes\":%lu,\"caps_lock\":%s,\"led_on\":%s,\"lighting_backend\":\"%s\",\"brightness_ceiling\":%d,\"brightness_writes\":%lu,\"tray_icon\":false,\"disk_logging\":false}",owner,name(current),count,error,total,cap?"true":"false",led?"true":"false",selected,ceiling,brightnessCount);
+ const char*selected=backend==0?"caps":backend==1?"ghelper":backend==2?"asus_atkacpi":backend==5?"lenovo_white":backend==6?"lenovo_spectrum":"native_idle_or_unsupported";
+ wsprintfA(out,"{\"version\":\"0.3.2\",\"leader_pid\":%lu,\"mode\":\"%s\",\"connected_devices\":%lu,\"last_write_error\":%lu,\"led_writes\":%lu,\"caps_lock\":%s,\"led_on\":%s,\"lighting_backend\":\"%s\",\"brightness_ceiling\":%d,\"brightness_writes\":%lu,\"tray_icon\":false,\"disk_logging\":false}",owner,name(current),count,error,total,cap?"true":"false",led?"true":"false",selected,ceiling,brightnessCount);
 }
 const char*tools="{\"tools\":[{\"name\":\"set_state\",\"description\":\"Internal lifecycle LED update. Changes only keyboard indicator LEDs, never Caps Lock input state.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"state\":{\"type\":\"string\",\"enum\":[\"busy\",\"resume\",\"wait\",\"ask\",\"done\",\"cancel\"]},\"session_id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":159},\"turn_id\":{\"type\":\"string\",\"maxLength\":159}},\"required\":[\"state\",\"session_id\"],\"additionalProperties\":false}},{\"name\":\"status\",\"description\":\"Read LED controller diagnostics without changing input state.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true}}]}";
 void request(int size){
@@ -160,7 +160,7 @@ void request(int size){
  int id=doc.field(0,"id"),method=doc.field(0,"method"),params=doc.field(0,"params");
  if(id<0)return; // Notifications, including initialized/cancelled, never get responses.
  if((doc.tokens[id].type!=tinyjson::Number&&doc.tokens[id].type!=tinyjson::String&&doc.tokens[id].type!=tinyjson::Null)||!doc.is(doc.field(0,"jsonrpc"),"2.0")||method<0||doc.tokens[id].end-doc.tokens[id].start>=256){reply(-1,nullptr,"{\"code\":-32600,\"message\":\"Invalid request\"}");return;}
- if(doc.is(method,"initialize")){reply(id,"{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"caps-codex-native\",\"version\":\"0.3.1\"}}");return;}
+ if(doc.is(method,"initialize")){reply(id,"{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"caps-codex-native\",\"version\":\"0.3.2\"}}");return;}
  if(doc.is(method,"ping")){reply(id,"{}");return;}
  if(doc.is(method,"tools/list")){reply(id,tools);return;}
  if(doc.is(method,"resources/list")){reply(id,"{\"resources\":[]}");return;}
@@ -186,7 +186,7 @@ extern "C" void WINAPI run(){
  if(contains(cmd,L"--check-native-backlight")||contains(cmd,L"--preview-native-backlight")){
   NativeBrightness& controller=backlight.native;
   bool previewNative=contains(cmd,L"--preview-native-backlight");
-  bool found=controller.open(contains(cmd,L"--via")?2:0);
+  bool found=controller.open(contains(cmd,L"--lenovo")?3:0);
   int original=found?controller.ownership.ceiling:-1;
   DWORD questions=0,completions=0;int restored=-1;
   if(previewNative&&found&&original>0){
