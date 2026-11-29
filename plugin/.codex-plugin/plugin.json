@@ -1,15 +1,18 @@
 {
   "name": "caps-codex",
-  "version": "0.2.0",
-  "description": "Native Windows Caps Lock LED status. No tray, logging, polling or typing-state changes.",
+  "version": "0.3.1",
+  "description": "Native Windows keyboard status lights with automatic ASUS ATKACPI, verified VIA/QMK and optional G-Helper backends.",
   "requires_local_executor": true,
   "mcpServers": "./.mcp.json",
   "hooks": "./hooks/hooks.json",
   "interface": {
     "displayName": "CapsCodex · 键盘状态灯",
-    "shortDescription": "原生轻量键盘状态灯，随本地 Codex 连接启动和退出",
-    "longDescription": "任务运行慢闪，等待操作双闪，每轮完成五闪。只控制指示灯，大写开启优先常亮。无托盘、无登录启动、无轮询、无网络、无日常日志。标准 Windows 键盘接口，跨品牌支持取决于键盘驱动。Windows x64。",
+    "shortDescription": "原生键盘状态灯，可自动选择独立背光协议",
+    "longDescription": "运行时呼吸或慢闪，等待操作循环双闪，完成十闪约六秒。支持 Lenovo 白光/Spectrum（待实机验证）、ASUS ATKACPI、经型号核对的 VIA/QMK 和可选 G-Helper。原生路径独立调亮度并恢复，保留颜色和效果。37 KiB 原生程序，无托盘、无网络、无日常日志。Windows x64，兼容性取决于设备和驱动。",
     "category": "Productivity",
-    "capabilities": ["Read", "Write"]
+    "capabilities": [
+      "Read",
+      "Write"
+    ]
   }
 }

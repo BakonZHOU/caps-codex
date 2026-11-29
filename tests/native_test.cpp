@@ -1,5 +1,7 @@
 #include "../native/core.h"
 #include "../native/json.h"
+#include "../native/brightness_policy.h"
+#include "../native/via_devices.h"
 #include <cassert>
 #include <cstdio>
 #include <cstring>
@@ -27,6 +29,26 @@ int main(){
  e.apply(Resume,"older","3",1);assert(e.mode()==Idle);
  Engine queued={};queued.apply(Begin,"a","1",1);queued.apply(Begin,"b","1",2);queued.apply(Complete,"a","1",1);queued.apply(Complete,"b","1",2);assert(queued.pendingCompletions==2);queued.finishCompletion();assert(queued.mode()==Done);queued.finishCompletion();assert(queued.mode()==Idle);
  Engine disconnect={};disconnect.apply(Begin,"a","1",1);disconnect.apply(Begin,"b","1",2);disconnect.detach(1);assert(disconnect.mode()==Busy);disconnect.detach(2);assert(disconnect.mode()==Idle);
- unsigned flashes=0;for(unsigned phase=0;phase<=10;++phase)flashes+=frame(Done,phase).on;assert(flashes==5&&!frame(Done,10).on);
+ unsigned flashes=0;for(unsigned phase=0;phase<CompletionFrames;++phase)flashes+=frame(Done,phase).on;assert(flashes==10&&!frame(Done,20).on);
+ Engine questions={};questions.apply(Begin,"q","1",1,100);
+ questions.apply(Ask,"q","1",1,100);questions.apply(Resume,"q","1",1,200);
+ questions.apply(Complete,"q","1",1,300);assert(questions.mode()==Waiting);
+ questions.expireQuestions(120099);assert(questions.mode()==Waiting);
+ questions.expireQuestions(120100);assert(questions.mode()==Done);
+ questions.finishCompletion();assert(questions.mode()==Idle);
+ questions.apply(Begin,"q","2",1,200000);questions.apply(Ask,"q","2",1,200100);
+ questions.apply(Begin,"q","3",1,200150);assert(questions.mode()==Busy);
+ brightness::Ownership brightnessState={};
+ brightnessState.start(180);brightnessState.applied(90);brightnessState.observe(90);
+ assert(brightnessState.ceiling==180&&brightnessState.restore(90));
+ brightnessState.observe(40);assert(brightnessState.ceiling==40&&!brightnessState.restore(40));
+ brightnessState.applied(0);assert(brightnessState.restore(0));
+ brightnessState.observe(0);assert(brightnessState.ceiling==40);
+ brightnessState.observe(12);assert(brightnessState.ceiling==12&&!brightnessState.restore(12));
+ assert(brightness::scaled(0,100)==0&&brightness::scaled(1,100)==1);
+ assert(brightness::scaled(3,98)==2&&brightness::scaled(255,100)==255);
+ assert(brightness::envelope(0)==100&&brightness::envelope(12)==0);
+ for(unsigned i=0;i<48;++i)assert(brightness::scaled(12,brightness::envelope(i))<=12);
+ for(const auto& device:ViaDevices)assert(device.vid&&device.channel==3);
  puts("PASS: JSON grammar/UTF-8/Unicode/bounds; oldest active turn; completion overlays/queue; stale events; disconnect cleanup; blink patterns");
 }

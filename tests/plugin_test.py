@@ -22,7 +22,7 @@ class Client:
                 self.q.put(json.loads(line))
         threading.Thread(target=read,daemon=True).start()
         init=self.call('initialize',{'protocolVersion':'2024-11-05','clientInfo':{'name':'test','version':'1'},'capabilities':{}})
-        assert init['serverInfo']['version']=='0.2.0',init
+        assert init['serverInfo']['version']=='0.3.1',init
         self.p.stdin.write(b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n');self.p.stdin.flush()
     def call(self,method,params=None):
         self.next_id+=1
@@ -37,7 +37,7 @@ class Client:
     def status(self):
         return self.call('tools/call',{'name':'status','arguments':{}})['structuredContent']
     def until(self,predicate):
-        deadline=time.monotonic()+5
+        deadline=time.monotonic()+8
         while time.monotonic()<deadline:
             value=self.status()
             if predicate(value):return value
@@ -64,7 +64,7 @@ try:
     if not initial_caps:
         partial=b.until(lambda s:s['mode']=='done' and not s['led_on'])
         resumed=b.until(lambda s:s['mode']=='busy' and s['led_on'])
-        assert resumed['led_writes']-partial['led_writes']==11,(partial,resumed)
+        assert resumed['led_writes']-partial['led_writes']==21,(partial,resumed)
     else:
         b.until(lambda s:s['mode']=='busy')
     # The original LED owner disconnects; the existing follower takes over.
@@ -77,7 +77,7 @@ try:
     if not initial_caps:
         before=b.until(lambda s:s['mode']=='done' and not s['led_on'] and s['connected_devices']>0)
         final=b.until(lambda s:s['mode']=='idle' and s['connected_devices']==0)
-        assert final['led_writes']-before['led_writes']==10,(before,final)
+        assert final['led_writes']-before['led_writes']==20,(before,final)
         assert not final['led_on'],final
     else:
         final=b.until(lambda s:s['mode']=='idle')
@@ -118,7 +118,7 @@ try:
                       'caps_before':initial_caps,'caps_after':user32.GetKeyState(0x14)&1,
                       'checks':['MCP handshake/tools','real standard keyboard interface','shared owner',
                                 'owner handover on EOF','concurrent priorities','stale turns',
-                                'early completion overlay then resume','five complete LED cycles','hardware closed when idle','bounded malformed input',
+                                'early completion overlay then resume','ten complete LED cycles','hardware closed when idle','bounded malformed input',
                                 'no disk status file','normal EOF process exit']},indent=2))
 finally:
     for c in clients:

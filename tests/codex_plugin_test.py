@@ -64,7 +64,7 @@ try:
     found=[h for entry in hooks.get('data',[]) for h in entry.get('hooks',[]) if 'caps-codex' in str(h.get('sourcePath',''))]
     print(json.dumps({'hook_count':len(found),'hooks':[{k:h.get(k) for k in ['handlerType','eventName','server','tool','trustStatus']} for h in found],
                       'servers':servers,'errors':errors[-3:]},indent=2))
-    assert len(found)==7,found
+    assert len(found)==8,found
     names=json.dumps(servers)
     assert 'set_state' in names and 'capsled' in names,servers
 finally:

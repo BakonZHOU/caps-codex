@@ -11,7 +11,7 @@ if errorlevel 1 exit /b 1
 :ready
 if not exist build mkdir build
 if not exist plugin\native mkdir plugin\native
-cl /nologo /c /utf-8 /std:c++17 /W4 /Os /GS /GR- /Zl /Oi /Fobuild\native.obj native\main.cpp
+cl /nologo /c /utf-8 /std:c++20 /W4 /O1 /GS /GR- /Zl /Oi /Fobuild\native.obj native\main.cpp
 if errorlevel 1 exit /b 1
 cl /nologo /c /utf-8 /std:c++17 /W4 /Os /GS- /GR- /Zl /Oi /Fobuild\start.obj native\start.cpp
 if errorlevel 1 exit /b 1
