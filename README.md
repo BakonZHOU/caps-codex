@@ -1,6 +1,6 @@
 # CapsCodex
 
-Turn your **Caps Lock indicator LED** into a quiet status light for local Codex sessions. Native Windows C++, no tray icon, no network requests, no typing-state changes.
+Native Windows keyboard status lights for local Codex sessions. Native Windows C++, no tray icon, no network requests, no typing-state changes.
 
 让键盘的 **Caps Lock 指示灯**显示 Codex 状态。只改灯，不切换大写状态；手动开启大写时始终优先常亮。
 
@@ -75,13 +75,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1
 
 以本机 GA403WR 为例，详见 [验证记录](verification.md)：
 
-| 项目 | 0.1 独立程序 | 0.2 插件 |
-| --- | ---: | ---: |
-| 原生 EXE | 约 391 KiB | 约 27 KiB |
-| 验证后的工作集 | 约 17.9 MiB | 约 9.5 MiB |
-| 私有内存 | 约 2.46 MiB | 约 1.66 MiB |
-| 日常状态文件 | 有 | 无 |
-| 托盘 / 独立登录启动 | 有 | 无 |
+当前原生程序为 **37 KiB（37,888 字节）**，无运行时依赖、托盘或独立登录启动。
 
 30 秒闲置样本：新增 CPU 时间 **0 ms**；进程读、写、其他 I/O 次数和传输字节增量均为 **0**。这些是样本数据，不代表所有机器绝对零开销。
 
@@ -100,13 +94,13 @@ Windows 自身可能加载 DLL、分页内存，Codex 也有自己的活动；�
 
 使用标准 `GUID_DEVINTERFACE_KEYBOARD` 发现键盘，只向成功支持 `IOCTL_KEYBOARD_QUERY_INDICATORS` 的物理键盘发送 `IOCTL_KEYBOARD_SET_INDICATORS`。不限制品牌或 USB VID/PID，最多匹配 32 个设备，并过滤已知远程桌面和 VHF 虚拟键盘。
 
-**已实测：ASUS ROG Zephyrus G14 GA403WR 内置键盘。** 其他品牌、USB / PS/2 / 蓝牙键盘取决于其 Windows 驱动，不宣称全部实测兼容。驱动不支持时保持无灯效，不安装额外驱动，也不以切换真实大写状态作为替代。标准 Caps 指示灯通常只有开关，本版不调用厂商 RGB/背光私有协议。
+**已实测：ASUS ROG Zephyrus G14 GA403WR 内置键盘。** 其他品牌、USB / PS/2 / 蓝牙键盘取决于其 Windows 驱动，不宣称全部实测兼容。驱动不支持时保持无灯效，不安装额外驱动，也不以切换真实大写状态作为替代。标准 Caps 指示灯通常只有开关，背光模式的兼容范围见上表。
 
 其他限制：
 
-- 等待提问依赖显式提问工具和授权事件，无法可靠识别普通回答末尾的自然语言问题。异步提问后如 Codex 继续工作，会恢复相应运行状态。
+- 等待提问依赖显式提问工具和授权事件，无法可靠识别普通回答末尾的自然语言问题。异步提问持续等待，直到下一轮输入、取消或两分钟超时。
 - 完成指 Codex 回合完成；不根据回答文字判断整个项目是否完成。
-- 本机 Caps Lock 开启时跳过积压的五闪提示，避免关闭大写后重播过期提示。
+- 本机 Caps Lock 开启时跳过积压的完成提示，避免关闭大写后重播过期提示。
 - 同一用户会话中的所有已匹配物理键盘一起显示灯效，暂不提供单键盘选择界面。
 - 正常断开、退出、锁屏会恢复实际大写指示。强杀、系统崩溃、驱动自行重写灯状态，无法保证清理；此时正常按 Caps Lock 可让系统重新同步。
 - 仅支持 Windows x64 本地连接；不支持浏览器版 ChatGPT 或纯云端执行。
@@ -128,4 +122,4 @@ codex plugin marketplace remove caps-codex-local
 
 MIT License. Made for small, quiet, local status feedback.
 
-本地 0.3.1 可执行文件为 37 KiB（37,888 字节）。开启 MSVC `/O1` 完整体积优化，保留栈保护、ASLR、DEP、CET。新增联想路径没有增加后台线程、闲置定时器或外部依赖。四区 RGB、其余未列品牌及 LampArray 尚未启用，不能将识别厂商等同于支持控制。
+0.3.1 可执行文件为 37 KiB（37,888 字节）。开启 MSVC `/O1` 完整体积优化，保留栈保护、ASLR、DEP、CET。新增联想路径没有增加后台线程、闲置定时器或外部依赖。四区 RGB、其余未列品牌及 LampArray 尚未启用，不能将识别厂商等同于支持控制。
